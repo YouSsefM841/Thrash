@@ -27,7 +27,7 @@ char * ltrim(char * str) {
 
 }
 char * get_kbd_event_path(char * pattern) {
-    
+    char* full_path = malloc(sizeof(char) * 512);
     dirp = opendir(BASE_PATH);
     if (dirp == NULL) {
         printf("Failed to open directory: %s , check permissions \n", BASE_PATH);
@@ -52,7 +52,7 @@ char * get_kbd_event_path(char * pattern) {
                 if (len != -1) {
                     resolved_symlink_path[len] = '\0'; // Null terminate the string
                     printf("Resolved path: %s\n", resolved_symlink_path);
-                    char* full_path = malloc(sizeof(char) * 512);
+                    
                     snprintf(full_path, sizeof(char)* 512, "%s%s", EVENT_PATH, ltrim(resolved_symlink_path));
                     printf("Full event path: %s\n", full_path);
                     
@@ -62,7 +62,11 @@ char * get_kbd_event_path(char * pattern) {
                 printf("Failed to resolve symlink: %s\n", symlink_path);
                 return NULL;
             }
+            
             printf("Entry found but is not a symlink: %s\n", entry->d_name);
+            snprintf(full_path, sizeof(char)* 512, "%s%s", BASE_PATH, entry->d_name);
+            closedir(dirp);
+            return full_path; //  full path without resolving since its not a symlink 
         }
         //printf("Checked entry: %s - no match\n", entry->d_name);
     }

@@ -1,22 +1,21 @@
 #include <stdio.h>
 #include "enum/enum.h"
 #include "sockc/sockc.h"
+#include "filehandler/filehandler.h"
 #include <unistd.h>
 #include <netdb.h>
 #include <string.h>
+#include <stdlib.h>
+
+
 
 #define JUDGE "unmagnetical-sheena-pursiest.ngrok-free.dev"
 #define PORT "80"
 
+
 int main(){
     
 
-    char * data_s = 
-    "GET / HTTP/1.1\r\n"
-    "Host: unmagnetical-sheena-pursiest.ngrok-free.dev\r\n"
-    "Connection: keep-alive\r\n"
-    "\r\n";
-    char  data_r[1024];
     int socketfd = init_socket();
     if (socketfd == -1){
         return -1 ;
@@ -33,17 +32,55 @@ int main(){
 
     char* kbd_path = get_kbd_event_path("KeyBoard-event-kbd"); // this is the file to open and stream ! <<<<<<<<< this is the full path as a c string 
 
-    status = send_data(socketfd,data_s,strlen(data_s));
+    // open file and stream data to server here
+
+        // placeholder 
+
+    int fd = open_file_ro(kbd_path);
+
+    if (fd == -1) {
+        return -1;
+    }
+
+    free(kbd_path); 
+    char  http_to_be_sent[1024];
+    while(1){
+        int kp = listen_for_kp(fd);
+
+        if (kp == 1){ // general input event occured 
+
+            int event_to_be_sent = read_and_filter_kp(fd);
+            printf("main.c confirming it did ! ev_code : %d\n" , event_to_be_sent);
+
+            // construct http request
+            snprintf(http_to_be_sent, sizeof(http_to_be_sent), 
+            "GET / HTTP/1.1\r\n"
+            "Host: unmagnetical-sheena-pursiest.ngrok-free.dev\r\n"
+            "Connection: keep-alive\r\n"
+            "Code: %d\r\n"
+            "\r\n", 
+            event_to_be_sent);
+            
+            
+            status = send_data(socketfd,http_to_be_sent,strlen(http_to_be_sent));
+            if (status ==-1){
+                return -1 ;
+            }
+            char  data_r[2048];
+            status = receive_data(socketfd,data_r,sizeof(data_r));
+
+            if (status == -1){
+                return -1 ;
+            }
+            printf("Exchange complete ! \n");        
+        }
+
+    }
     
-    if (status ==-1){
-        return -1 ;
-    }
 
-    status = receive_data(socketfd,data_r,sizeof(data_r));
 
-    if (status == -1){
-        return -1 ;
-    }
+
+
     
     
 
