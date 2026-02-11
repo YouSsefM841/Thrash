@@ -43,9 +43,10 @@ int connect_socket(int socketfd , struct addrinfo* info){
     for(i = info ; i != NULL ; i = i->ai_next){
         if(connect(socketfd,i->ai_addr,i->ai_addrlen) == -1){
             continue;
+        }else{
+            printf("Connected ! \n");
+            return 0 ;
         }
-        printf("Connected ! \n");
-        return 0 ;
     }
     printf("Connection Failed ! \n %s \n",errno);
     return -1 ;
@@ -62,11 +63,12 @@ int send_data(int socketfd , char* data , size_t len){
 }
 
 int receive_data(int socketfd , char* buffer , size_t len){
-    ssize_t bytes_recived = recv(socketfd,buffer,len,0);
+    ssize_t bytes_recived = recv(socketfd,buffer,len-1,0);
     if(bytes_recived == -1){
         printf("Recive Error ! \n");
         return -1 ;
     }
+    buffer[bytes_recived] = '\0';
     printf("Recived %d bytes ! \n msg : %s\n",bytes_recived,buffer);
     return 0 ;
 }
