@@ -57,6 +57,7 @@ int monitor_socket(int serverfd){
     fds[0].fd = serverfd; // set the server socket file descriptor
     nfds_t nfds = 1; // number of file descriptors to monitor
     while(1){
+        sleep(2);
         int poll_count = poll(fds, nfds, -1); // wait indefinitely for an event
         if (poll_count == -1) {
             printf("Poll failed ! \n");

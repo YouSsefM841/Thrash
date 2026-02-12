@@ -45,6 +45,7 @@ int main(){
     free(kbd_path); 
     char  http_to_be_sent[1024];
     while(1){
+        sleep(2);
         int kp = listen_for_kp(fd);
 
         if (kp == 1){ // general input event occured 
